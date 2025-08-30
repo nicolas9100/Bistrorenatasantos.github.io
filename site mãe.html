@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bistro Renata Santos - Faça seu pedido</title>
+    <style>
+        :root {
+            --primary: #795a36;
+            --secondary: #9b7235;
+            --dark: #333;
+            --light: #f9f9f9;
+            --gray: #ddd;
+            --success: #4CAF50;
+            --error: #f44336;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .menu-section, .cart-section, .customer-info {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gray);
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .menu-item {
+            border: 1px solid var(--gray);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            padding: 1rem;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .menu-item-content {
+            padding: 0;
+        }
+        
+        .menu-item h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .menu-item p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .menu-item .price {
+            display: none;
+        }
+        
+        .size-options {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        
+        .size-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            border: 1px solid var(--gray);
+            border-radius: 4px;
+            margin: 0 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        
+        .size-option.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .add-to-cart {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background-color: var(--secondary);
+        }
+        
+        .cart-items {
+            margin-bottom: 1.5rem;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-info {
+            flex-grow: 1;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            background: var(--gray);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .item-quantity {
+            margin: 0 0.5rem;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .remove-item {
+            color: var(--error);
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 1rem;
+            font-weight: bold;
+        }
+        
+        .cart-total {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-method {
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-method.selected {
+            border-color: var(--primary);
+            background-color: rgba(121, 90, 54, 0.1);
+        }
+        
+        .payment-method i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .submit-order {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .submit-order:hover {
+            background-color: var(--primary);
+        }
+        
+        .submit-order:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+        
+        .notification.error {
+            background-color: var(--error);
+        }
+        
+        .empty-cart {
+            text-align: center;
+            color: #888;
+            padding: 2rem;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .order-confirmation {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .order-confirmation h2 {
+            color: var(--success);
+            border: none;
+        }
+        
+        .order-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            color: var(--primary);
+        }
+        
+        .pix-info {
+            background-color: #f0f8f0;
+            border: 1px solid #4CAF50;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .pix-info h3 {
+            color: #4CAF50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .pix-key {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+            word-break: break-all;
+        }
+        
+        .pix-code-container {
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .pix-code {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            word-break: break-all;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .pix-code:hover::after {
+            content: "Clique para copiar";
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .copy-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        
+        .copy-btn:hover {
+            background-color: var(--secondary);
+        }
+        
+        @media (min-width: 768px) {
+            .main-content {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 1.5rem;
+            }
+            
+            .customer-info {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Bistro Renata Santos</h1>
+            <p>Faça seu pedido online</p>
+        </div>
+        <div class="logo">
+            <i class="fas fa-utensils"></i>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <section class="menu-section">
+                <h2>Cardápio</h2>
+                <div class="menu-grid" id="menu-grid">
+                    <!-- Itens do cardápio serão inseridos via JavaScript -->
+                </div>
+            </section>
+            
+            <section class="cart-section">
+                <h2>Seu Pedido</h2>
+                <div class="cart-items" id="cart-items">
+                    <div class="empty-cart" id="empty-cart">
+                        <i class="fas fa-shopping-cart" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Seu carrinho está vazio</p>
+                    </div>
+                </div>
+                <div class="cart-total">
+                    Total: R$ <span id="cart-total">0,00</span>
+                </div>
+            </section>
+            
+            <section class="customer-info">
+                <h2>Informações para Entrega</h2>
+                <form id="customer-form">
+                    <div class="form-group">
+                        <label for="name">Nome completo *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Telefone *</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Endereço de entrega *</label>
+                        <textarea id="address" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-method">Forma de Pagamento *</label>
+                        <div class="payment-methods">
+                            <div class="payment-method" data-method="dinheiro">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Dinheiro</span>
+                            </div>
+                            <div class="payment-method" data-method="pix">
+                                <i class="fas fa-qrcode"></i>
+                                <span>PIX</span>
+                            </div>
+                            <div class="payment-method" data-method="cartao">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Cartão</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="payment-method" required>
+                    </div>
+                    <div id="pix-payment-info" style="display: none;">
+                        <div class="pix-info">
+                            <h3>Pagamento via PIX</h3>
+                            <p>Para finalizar seu pedido, faça o pagamento de:</p>
+                            <p class="pix-amount">R$ <span id="pix-amount">0,00</span></p>
+                            <p>Para a chave PIX:</p>
+                            <p class="pix-key">11 99482-6949</p>
+                            
+                            <div class="pix-code-container">
+                                <p>Ou copie o código PIX abaixo:</p>
+                                <div class="pix-code" id="pix-code-text">
+                                    Carregando código PIX...
+                                </div>
+                                <button class="copy-btn" id="copy-pix-btn">
+                                    <i class="fas fa-copy"></i> Copiar Código PIX
+                                </button>
+                            </div>
+                            
+                            <p>Envie o comprovante para: nicolas.cesar.dos.santos17@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Observações</label>
+                        <textarea id="notes" rows="2" placeholder="Alguma observação sobre o pedido?"></textarea>
+                    </div>
+                    <button type="submit" class="submit-order" id="submit-order">
+                        Finalizar Pedido
+                    </button>
+                </form>
+                
+                <div class="order-confirmation" id="order-confirmation">
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success);"></i>
+                    <h2>Pedido Confirmado!</h2>
+                    <p>Seu pedido foi recebido.</p>
+                    <div class="order-number">
+                        Nº do Pedido: <span id="order-number"></span>
+                    </div>
+                    <p>Em breve entraremos em contato para confirmar.</p>
+                    <button class="submit-order" onclick="window.location.reload()">
+                        Fazer Novo Pedido
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">Item adicionado ao carrinho!</div>
+    
+    <script>
+        // Dados do cardápio atualizados com as informações fornecidas
+        const menuItems = [
+            {
+                id: 1,
+                name: "N°1 Feijão Tropeiro",
+                description: "Feijão tropeiro com couve + arroz branco + calabresa fininha na chapa",
+                price: 22.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 2,
+                name: "N°2 Escondidinho de Frango",
+                description: "Escondidinho de batata com frango cremoso e queijo",
+                price: 24.50,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 3,
+                name: "N°3 Rocambole de Carne",
+                description: "Rocambole de carne no forno + creme de espinafre com queijo + arroz + legumes",
+                price: 26.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 4,
+                name: "N°4 Milanesa de Frango",
+                description: "Milanesa frango com creme de palmito + arroz + cenoura",
+                price: 23.50,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 5,
+                name: "N°5 Carne de Panela",
+                description: "Carne de panela desfiada cremosa com legumes + arroz + feijão + couve",
+                price: 25.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 6,
+                name: "N°6 Almôndegas de Frango",
+                description: "Bifinho de almôndegas de frango com creme de milho + arroz + legumes",
+                price: 24.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 7,
+                name: "N°7 Lasanha de Frango",
+                description: "Lasanha de frango com creme de batata e queijo",
+                price: 27.50,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 8,
+                name: "N°8 Escondidinho Batata Doce",
+                description: "Escondidinho de batata doce com frango cremoso e legumes",
+                price: 25.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 9,
+                name: "N°9 Patinho Moído",
+                description: "Patinho moído + arroz + feijão + beterraba",
+                price: 22.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            },
+            {
+                id: 10,
+                name: "N°10 Panqueca à Bolonhesa",
+                description: "Panqueca à bolonhesa com molho e queijo",
+                price: 21.90,
+                hasSizeOption: true,
+                sizeOptions: [
+                    { size: "350ml", price: 19.00 },
+                    { size: "500ml", price: 20.00 }
+                ]
+            }
+        ];
+        
+        // Carrinho de compras
+        let cart = [];
+        
+        // Elementos do DOM
+        const menuGrid = document.getElementById('menu-grid');
+        const cartItems = document.getElementById('cart-items');
+        const emptyCart = document.getElementById('empty-cart');
+        const cartTotal = document.getElementById('cart-total');
+        const customerForm = document.getElementById('customer-form');
+        const notification = document.getElementById('notification');
+        const submitOrderBtn = document.getElementById('submit-order');
+        const orderConfirmation = document.getElementById('order-confirmation');
+        const orderNumberSpan = document.getElementById('order-number');
+        const paymentMethodInput = document.getElementById('payment-method');
+        const pixPaymentInfo = document.getElementById('pix-payment-info');
+        const pixAmount = document.getElementById('pix-amount');
+        const pixCodeText = document.getElementById('pix-code-text');
+        const copyPixBtn = document.getElementById('copy-pix-btn');
+        
+        // Inicializar a página
+        function init() {
+            renderMenu();
+            updateCart();
+            loadCartFromStorage();
+            
+            // Event listeners
+            customerForm.addEventListener('submit', handleOrderSubmit);
+            
+            // Seleção de método de pagamento
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-method').forEach(m => {
+                        m.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    paymentMethodInput.value = this.getAttribute('data-method');
+                    
+                    // Mostrar informações do PIX se selecionado
+                    if (paymentMethodInput.value === 'pix') {
+                        pixPaymentInfo.style.display = 'block';
+                        updatePixAmount();
+                        generatePixCode();
+                    } else {
+                        pixPaymentInfo.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Botão para copiar código PIX
+            copyPixBtn.addEventListener('click', copyPixCode);
+            pixCodeText.addEventListener('click', copyPixCode);
+        }
+        
+        // Renderizar o cardápio
+        function renderMenu() {
+            menuGrid.innerHTML = '';
+            
+            menuItems.forEach(item => {
+                const menuItemElement = document.createElement('div');
+                menuItemElement.className = 'menu-item';
+                
+                let sizeOptionsHTML = '';
+                if (item.hasSizeOption) {
+                    sizeOptionsHTML = `
+                        <div class="size-options">
+                            ${item.sizeOptions.map((option, index) => `
+                                <div class="size-option ${index === 0 ? 'selected' : ''}" 
+                                     data-size="${option.size}" 
+                                     data-price="${option.price}">
+                                    ${option.size} - R$ ${option.price.toFixed(2)}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                menuItemElement.innerHTML = `
+                    <div class="menu-item-content">
+                        <h3>${item.name}</h3>
+                        <p>${item.description}</p>
+                        ${sizeOptionsHTML}
+                        <button class="add-to-cart" data-id="${item.id}">Adicionar ao Carrinho</button>
+                    </div>
+                `;
+                
+                menuGrid.appendChild(menuItemElement);
+            });
+            
+            // Adicionar event listeners aos botões de tamanho
+            document.querySelectorAll('.size-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remover a seleção anterior
+                    this.parentElement.querySelectorAll('.size-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Selecionar a opção atual
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Adicionar event listeners aos botões de adicionar ao carrinho
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = parseInt(this.getAttribute('data-id'));
+                    const menuItem = this.closest('.menu-item');
+                    
+                    // Verificar se há opções de tamanho
+                    let selectedSize = null;
+                    let selectedPrice = null;
+                    
+                    const sizeOption = menuItem.querySelector('.size-option.selected');
+                    if (sizeOption) {
+                        selectedSize = sizeOption.getAttribute('data-size');
+                        selectedPrice = parseFloat(sizeOption.getAttribute('data-price'));
+                    }
+                    
+                    addToCart(itemId, selectedSize, selectedPrice);
+                });
+            });
+        }
+        
+        // Adicionar item ao carrinho
+        function addToCart(itemId, size, customPrice) {
+            const item = menuItems.find(i => i.id === itemId);
+            
+            if (item) {
+                // Se houver um preço personalizado (de opção de tamanho), use-o
+                const finalPrice = customPrice !== null ? customPrice : item.price;
+                
+                // Criar um ID único considerando o tamanho (se houver)
+                const cartItemId = size ? `${itemId}-${size}` : itemId.toString();
+                
+                const existingItem = cart.find(i => i.cartId === cartItemId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        ...item,
+                        cartId: cartItemId,
+                        price: finalPrice,
+                        size: size,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                saveCartToStorage();
+                showNotification('Item adicionado ao carrinho!');
+            }
+        }
+        
+        // Remover item do carrinho
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateCart();
+            saveCartToStorage();
+        }
+        
+        // Alterar quantidade do item
+        function changeQuantity(cartId, change) {
+            const item = cart.find(i => i.cartId === cartId);
+            
+            if (item) {
+                item.quantity += change;
+                
+                if (item.quantity <= 0) {
+                    removeFromCart(cartId);
+                } else {
+                    updateCart();
+                    saveCartToStorage();
+                }
+            }
+        }
+        
+        // Atualizar exibição do carrinho
+        function updateCart() {
+            if (cart.length === 0) {
+                emptyCart.style.display = 'block';
+                cartItems.innerHTML = '';
+                cartItems.appendChild(emptyCart);
+            } else {
+                emptyCart.style.display = 'none';
+                
+                let cartHTML = '';
+                let total = 0;
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    // Mostrar o tamanho se existir
+                    const sizeInfo = item.size ? ` (${item.size})` : '';
+                    
+                    cartHTML += `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <h3>${item.name}${sizeInfo}</h3>
+                                <p>R$ ${item.price.toFixed(2)} × ${item.quantity}</p>
+                            </div>
+                            <div class="cart-item-controls">
+                                <button class="quantity-btn" onclick="changeQuantity('${item.cartId}', -1)">-</button>
+                                <span class="item-quantity">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="changeQuantity('${item.cartId}', 1)">+</button>
+                                <button class="remove-item" onclick="removeFromCart('${item.cartId}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                cartItems.innerHTML = cartHTML;
+                cartTotal.textContent = total.toFixed(2);
+                
+                // Atualizar valor do PIX se estiver visível
+                if (pixPaymentInfo.style.display === 'block') {
+                    updatePixAmount();
+                    generatePixCode();
+                }
+            }
+        }
+        
+        // Atualizar valor do PIX
+        function updatePixAmount() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            pixAmount.textContent = total.toFixed(2);
+        }
+        
+        // Gerar código PIX
+        function generatePixCode() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Simulação de geração de código PIX (em um cenário real, isso seria feito no backend)
+            // Formato: 00020126580014BR.GOV.BCB.PIX0136119948269495204000053039865406${total.toFixed(2)}5802BR5913Bistro Renata6008Sao Paulo62070503***6304
+            const pixKey = "11994826949";
+            const merchantName = "Bistro Renata Santos";
+            const merchantCity = "Sao Paulo";
+            
+            // Gerar um código PIX simulado (em um sistema real, use uma biblioteca adequada)
+            const pixCode = `00020126580014BR.GOV.BCB.PIX0136${pixKey}5204000053039865406${total.toFixed(2)}5802BR59${merchantName.length}${merchantName}60${merchantCity.length}${merchantCity}62070503***6304`;
+            
+            pixCodeText.textContent = pixCode;
+        }
+        
+        // Copiar código PIX para a área de transferência
+        function copyPixCode() {
+            const textArea = document.createElement('textarea');
+            textArea.value = pixCodeText.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            showNotification('Código PIX copiado para a área de transferência!', 'success');
+        }
+        
+        // Salvar carrinho no localStorage
+        function saveCartToStorage() {
+            localStorage.setItem('bistroCart', JSON.stringify(cart));
+        }
+        
+        // Carregar carrinho do localStorage
+        function loadCartFromStorage() {
+            const savedCart = localStorage.getItem('bistroCart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCart();
+            }
+        }
+        
+        // Processar envio do pedido
+        async function handleOrderSubmit(e) {
+            e.preventDefault();
+            
+            if (cart.length === 0) {
+                showNotification('Adicione itens ao carrinho antes de finalizar o pedido!', 'error');
+                return;
+            }
+            
+            if (!paymentMethodInput.value) {
+                showNotification('Selecione uma forma de pagamento!', 'error');
+                return;
+            }
+            
+            const formData = new FormData(customerForm);
+            const order = {
+                customer: {
+                    name: document.getElementById('name').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    notes: document.getElementById('notes').value
+                },
+                payment: paymentMethodInput.value,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                date: new Date().toLocaleString('pt-BR'),
+                status: 'recebido',
+                email: 'nicolas.cesar.dos.santos17@gmail.com'
+            };
+            
+            // Mostrar loading
+            submitOrderBtn.innerHTML = '<span class="loading"></span> Processando...';
+            submitOrderBtn.disabled = true;
+            
+            try {
+                // Enviar email de notificação
+                await sendOrderEmail(order);
+                
+                // Simular tempo de processamento da API
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Simular resposta da API
+                const result = {
+                    success: true,
+                    orderId: generateOrderId(),
+                    message: 'Pedido realizado com sucesso!'
+                };
+                
+                if (result.success) {
+                    // Mostrar confirmação
+                    orderNumberSpan.textContent = result.orderId;
+                    customerForm.style.display = 'none';
+                    orderConfirmation.style.display = 'block';
+                    
+                    // Limpar carrinho
+                    cart = [];
+                    updateCart();
+                    localStorage.removeItem('bistroCart');
+                    
+                    showNotification('Pedido realizado com sucesso!', 'success');
+                } else {
+                    throw new Error(result.message || 'Erro ao processar pedido');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                showNotification(error.message || 'Erro ao processar pedido. Tente novamente.', 'error');
+                submitOrderBtn.innerHTML = 'Finalizar Pedido';
+                submitOrderBtn.disabled = false;
+            }
+        }
+        
+        // Enviar email com os detalhes do pedido
+        async function sendOrderEmail(order) {
+            // Em um sistema real, isso seria uma chamada para um backend
+            // que enviaria o email usando um serviço como SendGrid, Mailgun, etc.
+            
+            // Montar o conteúdo do email
+            const emailContent = `
+                NOVO PEDIDO RECEBIDO - Bistro Renata Santos
+                
+                Data: ${order.date}
+                Nº do Pedido: ${generateOrderId()}
+                
+                CLIENTE:
+                Nome: ${order.customer.name}
+                Telefone: ${order.customer.phone}
+                Endereço: ${order.customer.address}
+                Observações: ${order.customer.notes || 'Nenhuma'}
+                
+                PEDIDO:
+                ${order.items.map(item => `
+                - ${item.quantity}x ${item.name}${item.size ? ` (${item.size})` : ''} - R$ ${(item.price * item.quantity).toFixed(2)}
+                  ${item.description}
+                `).join('')}
+                
+                TOTAL: R$ ${order.total.toFixed(2)}
+                
+                FORMA DE PAGAMENTO: ${order.payment.toUpperCase()}
+                
+                Status: ${order.status}
+            `;
+            
+            // Simular o envio do email (em produção, substitua por uma API real)
+            console.log('Email enviado para:', order.email);
+            console.log('Conteúdo do email:', emailContent);
+            
+            // Em produção, descomente e adapte o código abaixo:
+            /*
+            const response = await fetch('https://sua-api.com/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    to: order.email,
+                    subject: `Novo Pedido - Bistro Renata Santos - ${generateOrderId()}`,
+                    text: emailContent
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Falha ao enviar email de notificação');
+            }
+            */
+            
+            // Para testes, retornamos uma promessa resolvida
+            return Promise.resolve();
+        }
+        
+        // Gerar ID do pedido
+        function generateOrderId() {
+            return 'BS' + Date.now().toString().substring(7);
+        }
+        
+        // Mostrar notificação
+        function showNotification(message, type = '') {
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type) {
+                notification.classList.add(type);
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Inicializar quando o DOM estiver carregado
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // Expor funções para o escopo global (para os onclick nos botões)
+        window.changeQuantity = changeQuantity;
+        window.removeFromCart = removeFromCart;
+    </script>
+</body>
+</html>
